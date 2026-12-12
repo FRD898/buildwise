@@ -8,6 +8,7 @@ export const CATALOGO = [
   { tipo: "plantilla", nombre: "prd", descripcion: "Spec de producto: qué se construye y cómo se comporta, desde quien lo usa, con límites y criterios de aceptación." },
   { tipo: "plantilla", nombre: "adr", descripcion: "Registro de una decisión técnica no obvia: contexto, qué se decidió, alternativas descartadas y consecuencias." },
   { tipo: "plantilla", nombre: "diseno-tecnico", descripcion: "Cómo se arma lo que describe la spec: componentes, flujo, reglas, datos y decisiones, sin código." },
+  { tipo: "plantilla", nombre: "agents-md", descripcion: "AGENTS.md como mapa: lo que el agente no puede deducir y punteros a cuándo leer cada documento." },
   { tipo: "criterios", nombre: "revisar-prd", descripcion: "Preguntas para revisar un PRD antes de construir." },
   { tipo: "criterios", nombre: "revisar-diseno", descripcion: "Preguntas para revisar un diseño técnico antes de construir, junto a su spec." },
   { tipo: "criterios", nombre: "que-probar", descripcion: "Cómo elegir la primera prueba según el tipo de duda, antes de construir." },
