@@ -31,6 +31,7 @@ const PLANTILLA_LABELS: Record<string, string> = {
   prd: "PRD",
   adr: "ADR",
   "diseno-tecnico": "Diseño técnico",
+  "agents-md": "AGENTS.md",
 };
 
 const PROYECTO_LABELS: Record<string, string> = {
@@ -45,6 +46,7 @@ const CRITERIO_LABELS: Record<string, string> = {
   "que-probar": "Qué probar primero",
   "revisar-prd": "Revisar un PRD",
   "revisar-diseno": "Revisar un diseño técnico",
+  "revisar-agents-md": "Revisar un AGENTS.md",
 };
 
 export function TallerSidebar() {
