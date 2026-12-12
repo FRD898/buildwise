@@ -10,6 +10,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Buildwise
 
-Qué es este proyecto, para quién, y qué no hace: [`docs/product-brief.md`](docs/product-brief.md). Léelo antes de proponer cualquier cambio de producto.
+App companion del curso "Product Builder con IA": sitio Next.js con el contenido de los talleres (MDX) y un conector MCP para el agente del alumno.
 
 Se levanta con `pnpm dev`. Se prueba con `pnpm lint` y `pnpm test`; `pnpm test` necesita `pnpm dev` levantado.
