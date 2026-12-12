@@ -7,7 +7,7 @@ agrégale la línea @AGENTS.md. Borra este comentario al copiarlo: otros agentes
 
 # [Proyecto]
 
-[Qué es, en una línea.] Stack: [framework y versión], [lenguaje y versión], [gestor de paquetes].
+[Qué es, en una línea.]
 
 ## Comandos
 
