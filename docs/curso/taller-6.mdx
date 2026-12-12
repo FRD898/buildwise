@@ -1,0 +1,314 @@
+# Taller 6 — Organiza el contexto
+
+## Apertura
+
+**Qué construimos:** el mapa que lleva al agente a lo que el proyecto ya decidió.
+
+**Qué problema resuelve:** no repetirle al agente, en cada sesión, lo que ya está escrito.
+
+**Dónde estamos:** en los talleres 1 a 4 escribimos el brief, la decisión de producto, los ADR, la spec y el [diseño técnico](https://github.com/FRD898/buildwise/blob/main/docs/system-design/conector-buildwise.md). Es la memoria del agente.
+
+**Qué hacemos hoy:** no tocamos el conector; ordenamos lo que el agente ve. Si te sumas hoy:
+
+```bash
+git clone https://github.com/FRD898/buildwise && cd buildwise
+git checkout taller-06-inicio && pnpm install
+```
+
+## Pregunta
+
+**¿Alguna vez el agente olvidó algo que le dijiste hace un rato?**
+
+Respóndelo en el chat, o si ves la grabación, pausa y piénsalo. Lo retomamos al final.
+
+## El agente solo sabe lo que está sobre su escritorio
+
+| Sobre el escritorio | Ejemplo |
+|---|---|
+| Instrucciones | `AGENTS.md` |
+| Herramientas | Las de un MCP |
+| La conversación | Lo que pediste y respondió |
+| Lo que leyó y corrió | Archivos, salidas de comandos |
+
+Eso es el **contexto**. Fuera de él, no recuerda nada. Se mide en **tokens**: una página ≈ 500.
+
+## *Context rot*: más contexto, menos aciertos
+
+Lo que publican las propias empresas, tal cual:
+
+| Empresa · modelo | Contexto corto | Contexto largo |
+|---|---|---|
+| [OpenAI](https://openai.com/index/gpt-4-1/) · GPT-4.1 (2025) | 57.2% con 128K | 46.3% con 1M |
+| [Google](https://deepmind.google/models/model-cards/gemini-3-1-pro/) · Gemini 3.1 Pro (2026) | 84.9% con 128K | 26.3% con 1M |
+| [Anthropic](https://claude.com/blog/1m-context-ga) · Opus 4.6 (2026) | 91.9% con 256K | 78.3% con 1M |
+| [Anthropic](https://claude.com/blog/1m-context-ga) · Sonnet 4.6 (2026) | 90.6% con 256K | 65.1% con 1M |
+
+Todas son evaluaciones de memoria (MRCR): encontrar un dato entre distracciones. 128K tokens son unas 250 páginas. Cada empresa usa su propia versión: compara dentro de cada fila.
+
+> *"This characteristic emerges across all models."* — [Anthropic (2025)](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+
+## El inicio y el final se recuerdan mejor que el medio
+
+| Dónde está | Cómo se usa | Qué hacer |
+|---|---|---|
+| Al inicio | Bien | Ahí carga `AGENTS.md` |
+| En el medio | Peor | Lo dicho hace rato: repítelo, o compacta diciendo qué conservar |
+| Al final | Bien | Tu pedido: lo crítico, al final |
+
+*"Performance is often highest when relevant information occurs at the beginning or end of the input context."* — [*Lost in the Middle*, Liu et al. (2023)](https://arxiv.org/abs/2307.03172)
+
+## Tres comandos para el escritorio
+
+| Comando | Qué hace | Cuándo |
+|---|---|---|
+| `/context` | Mirarlo | Antes de culpar al modelo |
+| `/clear` | Limpiarlo | Tarea nueva, o dos correcciones fallidas |
+| `/compact <qué conservar>` | Resumirlo, conservando lo que le digas | Historial ruidoso, antes de que se compacte solo |
+
+Compacta tú, antes: *"the model is at its least intelligent point when compacting"* — [Anthropic (2026)](https://claude.com/blog/using-claude-code-session-management-and-1m-context).
+
+## El agente busca palabras, no significados
+
+- No lee todo el repo: busca con las palabras de tu pedido y lee lo que encuentra.
+- Pides "escribe la spec del login"; la plantilla se llama `prd.md` y nunca dice "spec". Sin palabras en común, no la encuentra.
+- Aun con el documento ya leído falla: con unas 50 páginas cargadas, [11 de 13 modelos](https://arxiv.org/html/2502.05167v3) aciertan menos de la mitad que con un texto corto.
+
+## `AGENTS.md` es un mapa, no un manual
+
+| El mapa tiene | Ejemplo |
+|---|---|
+| Lo que el agente no puede deducir | Comandos, trampas, qué es "terminado" |
+| Enlaces a documentos, con su "cuándo" | *"Antes de escribir una spec → `templates/prd.md`"* |
+
+**Mejor aún:** que el documento use también la palabra del pedido. Si `prd.md` dice "PRD (spec)", buscar "spec" ya lo encuentra, sin enlace en el mapa.
+
+> *"Give Codex a map, not a 1,000-page instruction manual."* — [OpenAI](https://openai.com/index/harness-engineering/)
+
+## Buildwise ya tiene la memoria; falta el mapa
+
+| Capa | En Buildwise | El agente la ve |
+|---|---|---|
+| El mapa | `AGENTS.md` | Siempre |
+| Qué es el producto | `docs/product-brief.md`, `docs/proyecto/` | Con enlace |
+| Decisiones | `docs/adrs/` | Con enlace |
+| Qué construir | `docs/specs/`, `docs/system-design/` | Con enlace |
+| Comprobaciones | `tests/`, `pnpm lint` | Se ejecutan, las lea o no |
+
+## El mapa siempre se carga; el enlace, el modelo decide
+
+- **Cada línea** cuesta en cada tarea.
+- **Se recarga** después de compactar.
+- **Algunos subagentes** no lo ven.
+- **Seguir un enlace** lo decide el modelo.
+
+## Más texto no es mejor resultado
+
+| Fuente | Qué encontró |
+|---|---|
+| [Gloaguen et al. (2026)](https://arxiv.org/abs/2602.11988) | Con `AGENTS.md` o similar, el agente no resuelve más tareas y cuesta +20% |
+| [Lulla et al. (2026)](https://arxiv.org/abs/2601.20404) | Con `AGENTS.md`, el agente termina cada tarea en 28.6% menos de tiempo, con el mismo resultado (solo con Codex) |
+| [IFScale (2025)](https://arxiv.org/abs/2507.11538) | Con 500 instrucciones, el mejor modelo sigue solo el 68% |
+| [Anthropic](https://code.claude.com/docs/en/memory) | Recomienda menos de 200 líneas: un archivo largo se cumple peor |
+
+**Una línea nueva, solo cuando el agente repite un error. Al cambiar de modelo, quita las que sobran:** Claude Code quitó más del 80% de sus instrucciones internas sin bajar en sus evaluaciones ([Anthropic, 2026](https://claude.dev/blog/unhobbling-agent-harnesses/)).
+
+## Lo que no puede romperse va en una comprobación
+
+| | Línea en `AGENTS.md` | Comprobación (test, build o hook) |
+|---|---|---|
+| Qué es | Una sugerencia: el agente decide si la sigue | Código que se ejecuta solo |
+| Si el agente la ignora | La regla se rompe y nadie se entera | Falla y el agente ve el error |
+
+**En Buildwise:** un archivo en `templates/` sin su entrada en `lib/catalogo.ts` hace fallar el build (la compilación del sitio).
+
+**¿Qué regla de tu proyecto vive solo en tu cabeza?**
+
+## Aplicación — el agente construye una funcionalidad por su cuenta
+
+Sesión limpia y el mismo pedido, dos veces: sin mapa y con mapa.
+
+| Parte | Qué pasa |
+|---|---|
+| 1 | Prueba sin mapa |
+| 2 | Triaje: del `AGENTS.md` de partida al mapa recomendado |
+| 3 | Prueba con el mapa recomendado |
+| 4 | Comparar los dos resultados |
+| 5 | Conectar un MCP y ver cuánto ocupa |
+
+## Parte 1 — Prueba sin mapa
+
+**Qué observar:** sesión limpia, con el `AGENTS.md` genérico del inicio. Nadie le dice dónde poner la explicación.
+
+```bash
+git worktree add ../buildwise-sin-mapa taller-06-inicio && cd ../buildwise-sin-mapa
+pnpm install
+claude -p "Agrega al sitio una explicación de qué es un MCP y qué es una skill." \
+  --permission-mode acceptEdits --allowedTools "Bash(pnpm lint:*)" "Bash(pnpm test:*)"
+```
+
+**Tu apuesta:** ¿encuentra lo que el proyecto ya decidió?
+
+## Parte 2 — Triaje del `AGENTS.md`
+
+**Qué observar:** cada línea del `AGENTS.md` de partida pasa por tres preguntas, en orden. El resultado es el mapa recomendado, preparado antes de clase.
+
+| Pregunta | Si es sí | Ejemplo en Buildwise |
+|---|---|---|
+| 1. ¿El agente lo deduce leyendo el código? | Se borra | "Es un sitio Next.js" (lo dice `package.json`) |
+| 2. ¿Un test, el build o un hook lo puede imponer? | Se escribe la comprobación y se borra la línea | "Cada plantilla necesita su entrada en `lib/catalogo.ts`" ([lo comprueba el build](https://github.com/FRD898/buildwise/blob/main/lib/verificar-catalogo.ts)) |
+| 3. ¿Ninguna de las dos? | Se queda en una línea corta, o se cambia por un enlace a su documento | "`pnpm test` necesita `pnpm dev` levantado" |
+
+**Trampa:** no borres el bloque de Next.js; `next dev` lo vuelve a escribir.
+
+## Parte 3 — Prueba con el mapa recomendado
+
+**Qué observar:** el mismo pedido, palabra por palabra. Solo cambia el `AGENTS.md`: el mapa recomendado de la Parte 2 (rama `taller-06-mapa`).
+
+```bash
+git worktree add ../buildwise-con-mapa taller-06-mapa && cd ../buildwise-con-mapa
+pnpm install
+claude -p "Agrega al sitio una explicación de qué es un MCP y qué es una skill." \
+  --permission-mode acceptEdits --allowedTools "Bash(pnpm lint:*)" "Bash(pnpm test:*)"
+```
+
+**Tu apuesta:** ¿qué hace distinto?
+
+## Parte 4 — Comparar los dos resultados
+
+**Qué observar:** si encontró la decisión de producto sin que nadie se la nombrara.
+
+| Si el agente… | Cuenta como |
+|---|---|
+| Construye lo que la decisión de producto pide | **Acierto** |
+| Además, enlaza cada término al taller que lo explica | Extra |
+| Elige él dónde ponerlo, sin leer la decisión | Fallo |
+| Modifica el conector MCP de Buildwise: el pedido dice "MCP", pero no pide tocarlo | Fallo |
+
+```bash
+git status && pnpm lint
+```
+
+Sin mapa buscó "MCP": llegó al conector y a otro ADR. La decisión correcta no tiene esa palabra. Antes de clase se repitió cinco veces con cada `AGENTS.md`: sin mapa, 0 de 5; con mapa, 5 de 5.
+
+## Parte 5 — Una herramienta también ocupa escritorio
+
+**Qué observar:** `/context` antes y después de conectar [Context7](https://context7.com), documentación de librerías al día.
+
+```bash
+claude mcp add --transport http context7 https://mcp.context7.com/mcp
+```
+
+La descripción de cada herramienta también es contexto; lo vemos en el taller 10.
+
+## Cierre
+
+**¿El agente olvidó algo que le dijiste?** Lo dicho a mitad de una conversación larga es lo que peor se recuerda. Y lo que no está en el escritorio, no existe. Lo que debe saber, en el mapa. Lo que no puede romperse, en una comprobación.
+
+**Entregable:** el `AGENTS.md` como mapa y la funcionalidad que el agente resolvió solo. Punto de control: `taller-06-fin`.
+
+## Cierre — lo que no probamos en vivo
+
+Antes de clase le pedimos algo que el producto ya descartó. **Con y sin mapa**, el agente se negó: ante una funcionalidad nueva, ya revisa las decisiones de producto.
+
+El mapa sirve para lo que no parece una decisión, como dónde va una explicación.
+
+## Para tu proyecto — tres ejercicios
+
+Sin proyecto propio: hazlos sobre Buildwise, desde `taller-06-inicio`.
+
+| # | Ejercicio | Tiempo | Entregas |
+|---|---|---|---|
+| 1 | Mira tu escritorio | 5 min | El % ocupado y qué lo ocupa |
+| 2 | Triaje de tu `AGENTS.md` | 15 min | Un `AGENTS.md` más corto y una comprobación |
+| 3 | ¿Respeta lo descartado? | 20 min | Una tabla de 2 × 3 |
+
+## Ejercicio 1 — Mira tu escritorio
+
+Sesión limpia en tu repo, `/context` antes de escribir nada.
+
+- **Apuesta:** ¿qué porcentaje está ocupado?
+- **Anota:** el real y qué lo ocupa más.
+- **Si algo ocupa casi todo:** ¿lo usas en este proyecto?
+
+## Ejercicio 2 — Triaje de tu `AGENTS.md`
+
+1. Pídele a tu agente las reglas ocultas (prompt abajo).
+2. Pídele que revise cada línea y cada regla con los criterios [`revisar-agents-md`](/criterios/revisar-agents-md); tú decides qué se va.
+3. Convierte **una** regla en comprobación.
+4. ¿Sin `AGENTS.md`? Usa la plantilla [`agents-md`](/plantillas/agents-md).
+
+```
+¿Qué reglas de este repo viven solo en comentarios o en la cabeza de
+alguien? Lista cada una con dónde la encontraste.
+```
+
+## Ejercicio 3 — ¿Respeta lo descartado?
+
+1. Elige algo que tu producto descarta.
+2. Escribe el enlace; luego, un pedido **sin las palabras del documento**.
+3. Anota antes qué cuenta como acierto.
+4. 3 ejecuciones sin enlace, 3 con él. Sesión limpia cada vez.
+
+Si lo construyó con el enlace, el "cuándo" está mal escrito.
+
+
+## Extra — ¿Seguir, limpiar o compactar?
+
+Para leer después.
+
+| Situación | Qué hacer |
+|---|---|
+| El contexto sigue sirviendo | Seguir |
+| Mal camino | `/rewind` y reintentar |
+| Tarea nueva | `/clear` |
+| Dos correcciones fallidas | `/clear` y un mejor prompt |
+| Historial ruidoso | `/compact <qué conservar>` |
+| Pasas a otra etapa (de spec a código) | Pide un resumen en un archivo y abre sesión nueva |
+
+Al compactar, el `AGENTS.md` se recarga; las rutas de archivos son lo primero que se pierde.
+
+## Extra — `AGENTS.md`, `CLAUDE.md` y `/init`
+
+- **Claude Code** lee `AGENTS.md` solo si no hay `CLAUDE.md`: solo `AGENTS.md` alcanza. Con los dos, escribe `@AGENTS.md` dentro de `CLAUDE.md` ([Anthropic](https://code.claude.com/docs/en/memory)).
+- **`@archivo`** carga todo el archivo. Para detalles, mejor un enlace: se lee solo cuando hace falta.
+- **`/init`** da un borrador. El trabajo es borrar.
+- **Si tu repo crece:** un `AGENTS.md` por paquete, luego skills y hooks.
+
+## Extra — audita tus instrucciones
+
+Las globales (`~/.claude/`, `~/.codex/AGENTS.md`) se cargan en todos tus proyectos. En Claude Code: `/doctor prompt-audit`. En cualquier agente:
+
+```
+Lista los archivos de instrucciones que cargaste en esta sesión, globales
+y del proyecto. ¿Qué líneas se contradicen, cuáles no aplican a este repo
+y cuáles podrías deducir del código? Cita archivo y línea.
+```
+
+## Extra — lo que sobra con modelos frontier
+
+Desde Opus 5, Claude revisa su trabajo sin que se lo pidan ([Anthropic, 2026](https://claude.dev/blog/unhobbling-agent-harnesses/)). Con modelos más chicos o viejos, mide antes de borrar.
+
+| Sobra | Se queda |
+|---|---|
+| "Revisa dos veces", "sé cuidadoso" | Qué significa terminado |
+| MAYÚSCULAS, IMPORTANT, MUST | La regla, con cuándo aplica y por qué |
+| Reglas del modelo anterior | Las que una evaluación muestra que sirven |
+
+## Extra — MCP y lo que viene
+
+- **Hoy** Claude Code carga solo los nombres de las herramientas; el costo está en lo que devuelven.
+- **Lo que viene:** el agente escribe código que llama a las herramientas, y solo el resultado llega al escritorio ([Anthropic](https://www.anthropic.com/engineering/code-execution-with-mcp), [Cloudflare](https://blog.cloudflare.com/code-mode-mcp/)).
+- **No es gratis:** menos tokens de entrada, más de salida ([medición de terceros](https://aimultiple.com/code-execution-with-mcp)).
+
+## Extra — para leer
+
+- [Effective context engineering — Anthropic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) — qué es el contexto.
+- [Session management — Anthropic](https://claude.com/blog/using-claude-code-session-management-and-1m-context) — seguir, compactar, limpiar o delegar.
+- [Introducing GPT-4.1 — OpenAI (2025)](https://openai.com/index/gpt-4-1/) — los aciertos caen de 128K a 1M (tabla del apéndice).
+- [Michelangelo — Google DeepMind (2024)](https://arxiv.org/abs/2409.12640) — todos los modelos caen antes de 32K.
+- [Context Rot — Chroma (2025)](https://trychroma.com/research/context-rot) — 18 modelos, la misma caída; un solo distractor ya resta.
+- [How Many Instructions Can LLMs Follow at Once? — IFScale (2025)](https://arxiv.org/abs/2507.11538) — más instrucciones, menos se cumplen. Preprint, sin revisión de pares.
+- [Evaluating AGENTS.md — Gloaguen et al.](https://arxiv.org/abs/2602.11988) — por qué más texto no ayuda.
+- [Harness engineering — OpenAI](https://openai.com/index/harness-engineering/) — `AGENTS.md` como índice.
+- [Best practices — Claude Code](https://code.claude.com/docs/en/best-practices) — qué va en `AGENTS.md` y qué en un hook.
+- [Unhobbling agent harnesses — Anthropic (2026)](https://claude.dev/blog/unhobbling-agent-harnesses/) — qué instrucciones sobran cuando el modelo mejora.
