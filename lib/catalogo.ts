@@ -11,6 +11,7 @@ export const CATALOGO = [
   { tipo: "plantilla", nombre: "agents-md", descripcion: "AGENTS.md como mapa: lo que el agente no puede deducir y punteros a cuándo leer cada documento." },
   { tipo: "criterios", nombre: "revisar-prd", descripcion: "Preguntas para revisar un PRD antes de construir." },
   { tipo: "criterios", nombre: "revisar-diseno", descripcion: "Preguntas para revisar un diseño técnico antes de construir, junto a su spec." },
+  { tipo: "criterios", nombre: "revisar-agents-md", descripcion: "Preguntas para revisar un AGENTS.md: triaje de cada línea, punteros con su cuándo y lo que sobra con el modelo actual." },
   { tipo: "criterios", nombre: "que-probar", descripcion: "Cómo elegir la primera prueba según el tipo de duda, antes de construir." },
 ] as const satisfies readonly { tipo: Tipo; nombre: string; descripcion: string }[];
 
